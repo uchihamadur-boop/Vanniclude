@@ -19,7 +19,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unzip project
-        run: unzip -q -o kirsh.zip -d project
+        run: |
+          ls -la
+          ZIP=$(find . -iname "*kirsh*.zip" | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "Upload kirsh.zip to the repo first."
+            exit 1
+          fi
+          echo "Using $ZIP"
+          unzip -q -o "$ZIP" -d project
 
       - name: Setup Java 17
         uses: actions/setup-java@v5
