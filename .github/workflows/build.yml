@@ -1,19 +1,51 @@
-name: Build APK
-on: [push, workflow_dispatch]
+name: Build Vanni AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -q -o kirsh.zip -d project
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v5
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
-      - run: unzip -o '*.zip' && cd VanniAssistant && gradle assembleDebug
-      - uses: actions/upload-artifact@v6
+          gradle-version: '8.7'
+
+      - name: Build APK
+        working-directory: project/VanniAssistant
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: vanni-apk
-          path: VanniAssistant/app/build/outputs/apk/debug/app-debug.apk
+          name: Vanni-AI-Debug-APK
+          path: project/VanniAssistant/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
